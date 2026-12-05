@@ -142,9 +142,9 @@
     {:else}
       <div class="settings-savebar">
         <span>Move your data from {config.effectiveRoot} to {input.trim()}?</span>
-        <button type="button" class="settings-btn" disabled={saving} onclick={cancelMove}
-          >Cancel</button
-        >
+        <button type="button" class="settings-btn" disabled={saving} onclick={cancelMove}>
+          Cancel
+        </button>
         <button
           type="button"
           class="settings-btn is-primary"
@@ -169,9 +169,9 @@
             MCP server.
           {/if}
         </span>
-        <button type="button" class="settings-btn" disabled={recreating} onclick={dismissRecreate}
-          >Leave it</button
-        >
+        <button type="button" class="settings-btn" disabled={recreating} onclick={dismissRecreate}>
+          Leave it
+        </button>
         <button
           type="button"
           class="settings-btn is-primary"

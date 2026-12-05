@@ -221,19 +221,19 @@
           <p>{codexRemoteInstruction(execution(task))}</p>
           <div class="session-actions">
             {#if execution(task).thread_id}
-              <button type="button" on:click={() => copyText(execution(task).thread_id)}
-                >Copy thread id</button
-              >
+              <button type="button" on:click={() => copyText(execution(task).thread_id)}>
+                Copy thread id
+              </button>
             {/if}
             {#if execution(task).turn_id}
-              <button type="button" on:click={() => copyText(execution(task).turn_id)}
-                >Copy turn id</button
-              >
+              <button type="button" on:click={() => copyText(execution(task).turn_id)}>
+                Copy turn id
+              </button>
             {/if}
             {#if execution(task).thread_title}
-              <button type="button" on:click={() => copyText(execution(task).thread_title)}
-                >Copy title</button
-              >
+              <button type="button" on:click={() => copyText(execution(task).thread_title)}>
+                Copy title
+              </button>
             {/if}
           </div>
         {/if}

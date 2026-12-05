@@ -176,9 +176,9 @@
   {#if dirty}
     <div class="settings-savebar">
       <span>These settings are saved on this computer, outside your projects.</span>
-      <button type="button" class="settings-btn" disabled={saving} on:click={discardSettings}
-        >Discard</button
-      >
+      <button type="button" class="settings-btn" disabled={saving} on:click={discardSettings}>
+        Discard
+      </button>
       <button
         type="button"
         class="settings-btn is-primary"
