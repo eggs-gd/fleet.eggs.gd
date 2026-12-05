@@ -88,7 +88,7 @@
 
   {#if $actionError}
     <section class="error action-error" aria-live="assertive">
-      <strong>Task update failed.</strong>
+      <strong>Action failed.</strong>
       <span>{$actionError}</span>
     </section>
   {/if}

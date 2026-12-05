@@ -1,5 +1,5 @@
 import { derived, get, writable } from 'svelte/store';
-import { apiFetch } from '../lib/api.ts';
+import { apiFetch, readApiError } from '../lib/api.ts';
 import {
   applyTaskUpdate,
   reconcileSelectedTaskFromState,
@@ -72,7 +72,7 @@ const json = (method: string, body: unknown) => ({
 
 export async function patchTask(path: string, patch: AnyRecord) {
   const response = await apiFetch('/api/tasks', json('PATCH', { path, ...patch }));
-  if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw new Error(await readApiError(response));
   const updated = await response.json();
   const local = {
     ...updated,
@@ -90,7 +90,7 @@ export async function patchTask(path: string, patch: AnyRecord) {
 
 async function createTask(payload: AnyRecord) {
   const response = await apiFetch('/api/tasks', json('POST', payload));
-  if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw new Error(await readApiError(response));
   const created = await response.json();
   updateTaskInState(created);
   return created;
