@@ -1,8 +1,8 @@
-import { apiFetch } from '../lib/api';
-import { operatorAssignee } from '../lib/operator';
-import type { AnyRecord, Session } from '../lib/types';
-import { error, loadData } from './board';
-import { patchTask } from './tasks';
+import { apiFetch } from '../lib/api.ts';
+import { operatorAssignee } from '../lib/operator.ts';
+import type { AnyRecord, Session } from '../lib/types.ts';
+import { error, loadData } from './board.ts';
+import { patchTask } from './tasks.ts';
 
 /** Operator actions on running (or orphaned) agent sessions. */
 

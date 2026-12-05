@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
-import { apiFetch } from '../lib/api';
-import type { AnyRecord } from '../lib/types';
+import { apiFetch } from '../lib/api.ts';
+import type { AnyRecord } from '../lib/types.ts';
 
 /**
  * The prompt to pick a Manager provider. It opens by itself on a first run, and
