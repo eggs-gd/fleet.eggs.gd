@@ -48,9 +48,9 @@
   <div class="settings-row">
     <span class="settings-key">Discovery</span>
     <span class="settings-val">
-      <button type="button" class="settings-btn" disabled={dirty} on:click={onRecheck}
-        >Recheck</button
-      >
+      <button type="button" class="settings-btn" disabled={dirty} on:click={onRecheck}>
+        Recheck
+      </button>
     </span>
   </div>
   {#if dirty}
@@ -66,9 +66,9 @@
         <span class={`status-dot-inline is-${statusTone(agent)}`}></span>
         <strong>{agent.name}</strong>
         <span class="settings-pill">{statusLabel(agent)}</span>
-        <span class="settings-item-meta"
-          >{agent.effective_executable?.value || agent.expected || ''}</span
-        >
+        <span class="settings-item-meta">
+          {agent.effective_executable?.value || agent.expected || ''}
+        </span>
       </button>
       {#if openId === agent.id}
         <div class="settings-item-body">

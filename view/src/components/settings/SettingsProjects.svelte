@@ -41,8 +41,9 @@
           value={root}
           on:input={(event) => editRoot(index, event.currentTarget.value)}
         />
-        <button type="button" class="settings-btn" on:click={() => removeRoot(index)}>Remove</button
-        >
+        <button type="button" class="settings-btn" on:click={() => removeRoot(index)}>
+          Remove
+        </button>
       </span>
     </div>
   {/each}
@@ -63,9 +64,9 @@
       >
         {scanning ? 'Scanning…' : 'Scan now'}
       </button>
-      <span class="settings-item-meta"
-        >{scan.state || 'idle'}{scan.finished_at ? ` · ${scan.finished_at}` : ''}</span
-      >
+      <span class="settings-item-meta">
+        {scan.state || 'idle'}{scan.finished_at ? ` · ${scan.finished_at}` : ''}
+      </span>
     </span>
   </div>
   {#if scanDirty}

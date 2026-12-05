@@ -185,8 +185,9 @@
             <span
               class="project-mark project-mark--project"
               style="background: {projectColor(project.id)}"
-              >{projectInitial(project.title, project.id)}</span
             >
+              {projectInitial(project.title, project.id)}
+            </span>
             <span class="sidebar-project-title">{project.title || project.id}</span>
             <span class="sidebar-project-count">{projectOpenCount($tasks, project.id)}</span>
           </button>
@@ -212,8 +213,9 @@
                 <span
                   class="project-mark project-mark--space"
                   style="background: {projectColor(node.workspace.id)}"
-                  >{projectInitial(node.workspace.title, node.workspace.id)}</span
                 >
+                  {projectInitial(node.workspace.title, node.workspace.id)}
+                </span>
                 <span class="sidebar-project-title">{node.workspace.title}</span>
                 <span class="sidebar-project-count">{node.taskCount}</span>
                 <span class="tree-toggle" class:is-open={wsOpen} aria-hidden="true">
@@ -254,11 +256,12 @@
               <span
                 class="project-mark project-mark--project"
                 style="background: {projectColor(node.leafProject.id)}"
-                >{projectInitial(node.leafProject.title, node.leafProject.id)}</span
               >
-              <span class="sidebar-project-title"
-                >{node.leafProject.title || node.leafProject.id}</span
-              >
+                {projectInitial(node.leafProject.title, node.leafProject.id)}
+              </span>
+              <span class="sidebar-project-title">
+                {node.leafProject.title || node.leafProject.id}
+              </span>
               <span class="sidebar-project-count">{node.taskCount}</span>
             </button>
           {/if}
