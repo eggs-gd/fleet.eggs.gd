@@ -118,8 +118,10 @@
       aria-haspopup="true"
       aria-expanded={open}
       disabled={!builds.length}
-      onclick={() => (open = !open)}>▾</button
+      onclick={() => (open = !open)}
     >
+      ▾
+    </button>
   </div>
 
   {#if open && builds.length}
