@@ -61,9 +61,9 @@
           class={`status-dot-inline is-${path.exists && path.writable ? 'ok' : path.exists ? 'warn' : 'muted'}`}
         ></span>
         <strong>{path.name}</strong>
-        <span class="settings-pill"
-          >{path.exists ? (path.writable ? 'writable' : 'not writable') : 'not created yet'}</span
-        >
+        <span class="settings-pill">
+          {path.exists ? (path.writable ? 'writable' : 'not writable') : 'not created yet'}
+        </span>
       </div>
       <code class="settings-path">{path.path}</code>
       <p class="settings-hint">{path.role}</p>
