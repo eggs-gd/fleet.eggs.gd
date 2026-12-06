@@ -1,6 +1,7 @@
 package plane
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
@@ -117,53 +118,13 @@ func (p *Provider) Mutate(patch TaskPatch) (Task, error) {
 		return Task{}, err
 	}
 
-	payload := map[string]any{}
-	if patch.Status != "" {
-		currentStatus := p.statusForState(current.State, states)
-		if !patch.AllowStatusOverride && !tasklifecycle.AllowedTaskStatusTransition(currentStatus, patch.Status) {
-			return Task{}, fmt.Errorf("%w: %s -> %s", tasklifecycle.ErrTaskTransitionRejected, currentStatus, patch.Status)
-		}
-		stateID, err := p.stateIDForStatus(patch.Status, states)
-		if err != nil {
-			return Task{}, err
-		}
-		payload["state"] = stateID
+	payload, labels, err := p.patchPayload(ctx, patch, current, states, labels)
+	if err != nil {
+		return Task{}, err
 	}
-	if patch.Priority != nil {
-		if *patch.Priority < 1 || *patch.Priority > 5 {
-			return Task{}, fmt.Errorf("unknown task priority %d", *patch.Priority)
-		}
-		payload["priority"] = planePriorityForCore(*patch.Priority)
-	}
-	if patch.Assignee != "" {
-		assigneeLabelID, updatedLabels, err := p.ensureLabel(ctx, assigneeLabelPrefix+patch.Assignee, labels)
-		if err != nil {
-			return Task{}, err
-		}
-		labels = updatedLabels
-		payload["labels"] = replaceLabelWithPrefix(current.Labels, assigneeLabelPrefix, assigneeLabelID, labels)
-	}
-	if strings.TrimSpace(patch.Project) != "" {
-		return Task{}, fmt.Errorf("plane provider does not support moving tasks between projects")
-	}
-	if patch.Body != nil {
-		payload["description_stripped"] = *patch.Body
-		payload["description_html"] = "<p>" + htmlParagraphs(*patch.Body) + "</p>"
-	}
-	// DependsOn is Markdown-backed; Plane has no durable field yet.
-	// Ignore the patch key so status/assignee updates from TaskService still work.
-
-	updated := current
-	if len(payload) > 0 {
-		updated, err = p.client.UpdateWorkItem(ctx, id, payload)
-		if err != nil {
-			return Task{}, err
-		}
-	}
-	if strings.TrimSpace(patch.Comment) != "" {
-		if err := p.client.AddComment(ctx, id, formatCommentHTML(patch.CommentAuthor, patch.Comment)); err != nil {
-			return Task{}, err
-		}
+	updated, err := p.sendPatch(ctx, id, current, payload, patch)
+	if err != nil {
+		return Task{}, err
 	}
 
 	comments, err := p.client.ListComments(ctx, id)
@@ -171,6 +132,71 @@ func (p *Provider) Mutate(patch TaskPatch) (Task, error) {
 		return Task{}, err
 	}
 	return p.taskFromWorkItem(*updated, states, labels, comments), nil
+}
+
+// patchPayload turns a TaskPatch into the fields Plane is sent. Assigning
+// someone can create their label, so it returns the label list it ended with.
+func (p *Provider) patchPayload(ctx context.Context, patch TaskPatch, current *workItem, states []stateObj, labels []labelObj) (map[string]any, []labelObj, error) {
+	payload := map[string]any{}
+	if patch.Status != "" {
+		stateID, err := p.stateForPatch(patch, current, states)
+		if err != nil {
+			return nil, labels, err
+		}
+		payload["state"] = stateID
+	}
+	if patch.Priority != nil {
+		if *patch.Priority < 1 || *patch.Priority > 5 {
+			return nil, labels, fmt.Errorf("unknown task priority %d", *patch.Priority)
+		}
+		payload["priority"] = planePriorityForCore(*patch.Priority)
+	}
+	if patch.Assignee != "" {
+		assigneeLabelID, updatedLabels, err := p.ensureLabel(ctx, assigneeLabelPrefix+patch.Assignee, labels)
+		if err != nil {
+			return nil, labels, err
+		}
+		labels = updatedLabels
+		payload["labels"] = replaceLabelWithPrefix(current.Labels, assigneeLabelPrefix, assigneeLabelID, labels)
+	}
+	if strings.TrimSpace(patch.Project) != "" {
+		return nil, labels, fmt.Errorf("plane provider does not support moving tasks between projects")
+	}
+	if patch.Body != nil {
+		payload["description_stripped"] = *patch.Body
+		payload["description_html"] = "<p>" + htmlParagraphs(*patch.Body) + "</p>"
+	}
+	// DependsOn is Markdown-backed; Plane has no durable field yet.
+	// Ignore the patch key so status/assignee updates from TaskService still work.
+	return payload, labels, nil
+}
+
+// stateForPatch is the Plane state id a status patch moves the item to, or an
+// error when the lifecycle does not allow the move.
+func (p *Provider) stateForPatch(patch TaskPatch, current *workItem, states []stateObj) (string, error) {
+	currentStatus := p.statusForState(current.State, states)
+	if !patch.AllowStatusOverride && !tasklifecycle.AllowedTaskStatusTransition(currentStatus, patch.Status) {
+		return "", fmt.Errorf("%w: %s -> %s", tasklifecycle.ErrTaskTransitionRejected, currentStatus, patch.Status)
+	}
+	return p.stateIDForStatus(patch.Status, states)
+}
+
+// sendPatch applies the payload, if any, and then the patch's comment, if any.
+// It returns the item as Plane has it afterwards.
+func (p *Provider) sendPatch(ctx context.Context, id string, current *workItem, payload map[string]any, patch TaskPatch) (*workItem, error) {
+	updated := current
+	if len(payload) > 0 {
+		var err error
+		if updated, err = p.client.UpdateWorkItem(ctx, id, payload); err != nil {
+			return nil, err
+		}
+	}
+	if strings.TrimSpace(patch.Comment) != "" {
+		if err := p.client.AddComment(ctx, id, formatCommentHTML(patch.CommentAuthor, patch.Comment)); err != nil {
+			return nil, err
+		}
+	}
+	return updated, nil
 }
 
 // Claim mirrors MarkdownProvider.Claim semantics exactly (reject
