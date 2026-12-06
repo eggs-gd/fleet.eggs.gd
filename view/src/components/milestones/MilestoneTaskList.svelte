@@ -8,15 +8,15 @@
   import {
     groupedByMilestone,
     shouldGroupByMilestone,
-    milestoneGroupStatusCounts,
-    taskProjectId
-  } from '../../lib/taskDisplay';
+    milestoneGroupStatusCounts
+  } from '../../lib/taskGrouping';
+  import { taskProjectId } from '../../lib/taskDisplay';
   import Icon from '../shell/Icon.svelte';
   import TaskCard from '../tasks/TaskCard.svelte';
   import TaskList from '../tasks/TaskList.svelte';
   import { milestoneCardId } from '../../lib/milestones';
   import type { Project, Task, Workspace } from '../../lib/types';
-  import type { MilestoneTaskGroup } from '../../lib/taskDisplay';
+  import type { MilestoneTaskGroup } from '../../lib/taskGrouping';
 
   export let tasks: Task[] = [];
   export let projects: Project[] = [];

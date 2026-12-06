@@ -18,8 +18,8 @@
     toolUsageRequired,
     toolUsageUsed,
     toolUsageWarning
-  } from '../../lib/taskDisplay';
-  import { sessionAllowsOperatorRelease } from '../../lib/dashboardState';
+  } from '../../lib/sessionDisplay';
+  import { sessionAllowsOperatorRelease } from '../../lib/sessionHistory';
   import { sessionStatus } from '../../lib/sessionOutcome';
   import type { Session } from '../../lib/types';
 

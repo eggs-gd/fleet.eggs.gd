@@ -5,7 +5,7 @@ import {
   milestoneCardId as cardIdOf,
   patchMilestone
 } from '../lib/milestones.ts';
-import type { MilestoneTaskGroup } from '../lib/taskDisplay.ts';
+import type { MilestoneTaskGroup } from '../lib/taskGrouping.ts';
 import type { Project } from '../lib/types.ts';
 import { actionError, projects, requestManualRefresh, tasks } from './board.ts';
 import { selectedProjectId } from './location.ts';

@@ -2,25 +2,27 @@
   import { tick } from 'svelte';
   import {
     blockedReason,
-    codexRemoteInstruction,
-    copyText,
     dependsOnList,
     execution,
     executionClass,
-    executionIdentity,
     executionLabel,
     executionReason,
     launchEvaluation,
     launchOutcome,
     launchReason,
+    showExecutionSignal,
+    workspaceTitle
+  } from '../../lib/taskDisplay';
+  import {
+    codexRemoteInstruction,
+    copyText,
+    executionIdentity,
     providerErrorKind,
     providerErrorReason,
     providerErrorRetryPolicy,
     providerErrorSuggestedAction,
-    showExecutionSignal,
-    toolUsageWarning,
-    workspaceTitle
-  } from '../../lib/taskDisplay';
+    toolUsageWarning
+  } from '../../lib/sessionDisplay';
   import { focusDialog } from '../../lib/dialog';
   import TaskComments from './TaskComments.svelte';
   import { draftIsDirty, emptyTaskDraft, type TaskDraft } from '../../lib/taskDraft';

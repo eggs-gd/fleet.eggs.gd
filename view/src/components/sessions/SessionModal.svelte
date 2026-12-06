@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { elapsedClock, orphanRecoveryLabel, toolUsageHasMissing } from '../../lib/taskDisplay';
+  import { elapsedClock } from '../../lib/taskDisplay';
+  import { orphanRecoveryLabel, toolUsageHasMissing } from '../../lib/sessionDisplay';
   import {
     elapsedClockPrecise,
     sessionOutcomeLabel,
