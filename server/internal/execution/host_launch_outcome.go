@@ -41,24 +41,7 @@ func (s *Service) FailLaunchSession(session RuntimeSession, task Task, err error
 	comment := tasklifecycle.LaunchStartFailedComment(err.Error())
 	if session.ProviderError != nil {
 		comment = ProviderErrorComment(session)
-		s.emitRuntimeEvent("runtime_slot_released_after_provider_startup_failure", "", "Provider startup failed; launch slot released", map[string]any{
-			"claim_id":         session.ClaimID,
-			"task_ref":         session.TaskRef,
-			"task_id":          session.TaskID,
-			"agent":            session.Agent,
-			"project_id":       session.ProjectID,
-			"repository":       session.Repository,
-			"execution_status": session.ExecutionStatus,
-			"provider_error":   providerErrorKind(session),
-		})
-		if s.logger != nil {
-			s.logger.Warn("provider startup failed; launch slot released",
-				l.String("task", taskLabel(&task)),
-				l.String("claim_id", session.ClaimID),
-				l.String("agent", session.Agent),
-				l.String("execution_status", session.ExecutionStatus),
-				l.String("provider_error", providerErrorKind(session)))
-		}
+		s.noteSlotReleasedAfterProviderStartupFailure(session, task)
 	}
 	s.PublishExecutionOutcome(session, task, taskflow.ExecutionFailed, comment, err.Error(), session.LogPath)
 	s.emitTaskEvent("agent_process_start_failed", task, err.Error(), map[string]any{
@@ -162,26 +145,32 @@ func (s *Service) CompleteProviderSession(session RuntimeSession, task Task, exi
 	}
 	s.emitTaskEvent("agent_process_exited", task, firstNonEmpty(exitMessage, session.ErrorMessage, "Agent session ended"), details)
 	if startupFailed {
-		s.emitRuntimeEvent("runtime_slot_released_after_provider_startup_failure", "", "Provider startup failed; launch slot released", map[string]any{
-			"claim_id":         session.ClaimID,
-			"task_ref":         session.TaskRef,
-			"task_id":          session.TaskID,
-			"agent":            session.Agent,
-			"project_id":       session.ProjectID,
-			"repository":       session.Repository,
-			"execution_status": session.ExecutionStatus,
-			"provider_error":   providerErrorKind(session),
-		})
-		if s.logger != nil {
-			s.logger.Warn("provider startup failed; launch slot released",
-				l.String("task", taskLabel(&task)),
-				l.String("claim_id", session.ClaimID),
-				l.String("agent", session.Agent),
-				l.String("execution_status", session.ExecutionStatus),
-				l.String("provider_error", providerErrorKind(session)))
-		}
+		s.noteSlotReleasedAfterProviderStartupFailure(session, task)
 	}
 	s.RequeueReleasedSlot(context.Background(), session)
+}
+
+// noteSlotReleasedAfterProviderStartupFailure records, as a runtime event and a
+// log line, that a launch slot was freed because the provider did not start.
+func (s *Service) noteSlotReleasedAfterProviderStartupFailure(session RuntimeSession, task Task) {
+	s.emitRuntimeEvent("runtime_slot_released_after_provider_startup_failure", "", "Provider startup failed; launch slot released", map[string]any{
+		"claim_id":         session.ClaimID,
+		"task_ref":         session.TaskRef,
+		"task_id":          session.TaskID,
+		"agent":            session.Agent,
+		"project_id":       session.ProjectID,
+		"repository":       session.Repository,
+		"execution_status": session.ExecutionStatus,
+		"provider_error":   providerErrorKind(session),
+	})
+	if s.logger != nil {
+		s.logger.Warn("provider startup failed; launch slot released",
+			l.String("task", taskLabel(&task)),
+			l.String("claim_id", session.ClaimID),
+			l.String("agent", session.Agent),
+			l.String("execution_status", session.ExecutionStatus),
+			l.String("provider_error", providerErrorKind(session)))
+	}
 }
 
 func providerErrorKind(session RuntimeSession) string {
