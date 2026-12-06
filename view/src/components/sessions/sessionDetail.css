@@ -1,0 +1,139 @@
+/* What SessionDetail and its parts render. They sit inside the session modal and
+   share these classes, so the rules are global but only reach that modal. */
+
+.session-modal .session-result-chip {
+  display: inline-block;
+  margin-top: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  padding: var(--space-2xs) var(--space-sm);
+}
+
+.session-modal .session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.session-modal .session-meta span,
+.session-modal .session-meta code,
+.session-modal .session-meta a {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  padding: var(--space-2xs) var(--space-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-modal .session-meta a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.session-modal .session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.session-modal .session-actions button {
+  min-height: 26px;
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--space-xs) var(--space-md);
+}
+
+.session-modal .session-message {
+  display: block;
+  overflow: hidden;
+  margin-top: var(--space-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-modal .provider-error {
+  border: 1px solid var(--error-border);
+  border-left: 3px solid var(--red);
+  border-radius: var(--radius-sm);
+  background: var(--red-soft);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.session-modal .provider-error strong {
+  display: block;
+  color: var(--red-text);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  margin-bottom: var(--space-xs);
+  text-transform: uppercase;
+}
+
+.session-modal .provider-error p {
+  margin: 0;
+  color: var(--red-text);
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.session-modal .provider-error p + p {
+  margin-top: var(--space-xs);
+}
+
+.session-modal .tool-evidence {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.session-modal .tool-evidence strong {
+  display: block;
+  color: var(--blue-text);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  margin-bottom: var(--space-xs);
+  text-transform: uppercase;
+}
+
+.session-modal .tool-missing {
+  border-color: var(--warn-border) !important;
+  background: var(--amber-soft);
+  color: var(--amber-text) !important;
+  font-weight: 700;
+}
+
+.session-modal .tool-warning-text {
+  color: var(--amber-text);
+  white-space: normal;
+}
+
+.session-modal .session-role {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.session-modal .session-role.role-unresumable {
+  border-color: var(--warn-border);
+  background: var(--amber-soft);
+  color: var(--amber-text);
+  text-transform: none;
+  font-weight: 500;
+}
