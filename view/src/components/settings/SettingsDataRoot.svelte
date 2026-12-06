@@ -20,7 +20,7 @@
     loading = true;
     try {
       const response = await apiFetch('/api/app-config');
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error(await readApiError(response));
       config = await response.json();
       input = config!.dataRoot || config!.effectiveRoot || '';
       error = '';
@@ -50,7 +50,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dataRoot: input })
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error(await readApiError(response));
       config = await response.json();
       restartRequired = restartRequired || config!.restartRequired;
       confirming = false;

@@ -6,7 +6,7 @@
 
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { apiFetch } from '../../lib/api';
+  import { apiFetch, readApiError } from '../../lib/api';
   import { settingsSectionLabel } from '../../lib/settingsNav';
   import { draftFromSnapshot, patchFromDraft } from '../../lib/settingsDraft';
   import SettingsAgents from './SettingsAgents.svelte';
@@ -56,7 +56,7 @@
     try {
       const response = await apiFetch('/api/settings');
       if (!response.ok) {
-        throw new Error(await response.text());
+        throw new Error(await readApiError(response));
       }
       acceptSnapshot(await response.json());
       error = '';
@@ -78,7 +78,7 @@
         body: JSON.stringify(patchFromDraft(draft, baseline))
       });
       if (!response.ok) {
-        throw new Error(await response.text());
+        throw new Error(await readApiError(response));
       }
       const result = await response.json();
       warnings = result.warnings || [];
@@ -107,7 +107,7 @@
     try {
       const response = await apiFetch('/api/settings/recheck', { method: 'POST' });
       if (!response.ok) {
-        throw new Error(await response.text());
+        throw new Error(await readApiError(response));
       }
       acceptSnapshot(await response.json());
       error = '';
@@ -125,7 +125,7 @@
     try {
       const response = await apiFetch('/api/settings/rescan', { method: 'POST' });
       if (!response.ok) {
-        throw new Error(await response.text());
+        throw new Error(await readApiError(response));
       }
       error = '';
       await loadSettings();

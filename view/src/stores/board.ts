@@ -1,5 +1,5 @@
 import { derived, get, writable } from 'svelte/store';
-import { apiFetch } from '../lib/api';
+import { apiFetch } from '../lib/api.ts';
 import {
   dedupeTasksByIdentity,
   flattenClosedSessions,
@@ -7,10 +7,10 @@ import {
   REFRESH_BUSY_DELAY_MS,
   refreshStatusPresentation,
   sessionIsActive
-} from '../lib/dashboardState';
-import { operatorPause } from '../lib/taskDisplay';
-import type { AnyRecord, Project, Session, SessionGroup, Task, Workspace } from '../lib/types';
-import { accordionOpen, refreshMs } from './layout';
+} from '../lib/dashboardState.ts';
+import { operatorPause } from '../lib/taskDisplay.ts';
+import type { AnyRecord, Project, Session, SessionGroup, Task, Workspace } from '../lib/types.ts';
+import { accordionOpen, refreshMs } from './layout.ts';
 
 /** The last `/api/state` snapshot and everything read straight off it. */
 
