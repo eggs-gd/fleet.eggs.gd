@@ -1,120 +1,24 @@
 <script lang="ts">
-  import {
-    isAccordionOpen,
-    updateAccordionOpen,
-    workspaceAccordionKey
-  } from '../../lib/dashboardState';
+  import { quickViews } from '../../lib/quickViews';
   import { SETTINGS_SECTIONS } from '../../lib/settingsNav';
-  import { favoriteIds } from '../../lib/favorites';
-  import {
-    buildSidebarTree,
-    projectColor,
-    projectInitial,
-    projectOpenCount
-  } from '../../lib/projectTree';
-  import { isOperatorAssignee } from '../../lib/operator';
-  import { operatorPause } from '../../lib/taskDisplay';
   import Icon from './Icon.svelte';
-  import SidebarBranch from './SidebarBranch.svelte';
+  import SidebarProjects from './SidebarProjects.svelte';
+  import SidebarViews from './SidebarViews.svelte';
   import ThemeSwitch from './ThemeSwitch.svelte';
-  import { afterUpdate } from 'svelte';
-  import type { Project } from '../../lib/types';
-  import {
-    accordionOpen,
-    rememberSidebarScroll,
-    setThemePref,
-    sidebarScrollTop,
-    themePref
-  } from '../../stores/layout';
+  import { setThemePref, themePref } from '../../stores/layout';
   import {
     activeView,
     globalNav,
     quickFilter,
-    selectAllProjects,
-    selectedProjectId,
-    selectedWorkspaceId,
     selectNav,
-    selectProject,
     selectQuickView,
     selectSettingsSection,
-    selectWorkspace,
     settingsSectionId
   } from '../../stores/location';
   import { projects, tasks, workspaces } from '../../stores/board';
 
-  let treeEl: HTMLElement;
   $: quickView = $activeView === 'archive' ? 'archived' : $quickFilter;
-
-  $: tree = buildSidebarTree($workspaces, $projects, $tasks);
-  $: bookmarks = $favoriteIds
-    .map((id) => $projects.find((project) => project.id === id))
-    .filter((project): project is Project => Boolean(project));
-  $: views = [
-    { id: 'all', label: 'All tasks', icon: 'folder', count: $tasks.length },
-    {
-      id: 'mine',
-      label: 'Assigned to me',
-      icon: 'users',
-      count: $tasks.filter((task) => isOperatorAssignee(task.assignee)).length
-    },
-    {
-      id: 'attention',
-      label: 'Needs attention',
-      icon: 'help-circle',
-      count: $tasks.filter(
-        (task) =>
-          task.status === 'blocked' || task.status === 'needs_review' || operatorPause(task).waiting
-      ).length
-    },
-    {
-      id: 'blocked',
-      label: 'Blocked',
-      icon: 'x-circle',
-      count: $tasks.filter((task) => task.status === 'blocked').length
-    },
-    {
-      id: 'review',
-      label: 'In review',
-      icon: 'check-circle',
-      count: $tasks.filter((task) => task.status === 'needs_review').length
-    },
-    {
-      id: 'done',
-      label: 'Done',
-      icon: 'checks-circle',
-      count: $tasks.filter((task) => task.status === 'done').length
-    },
-    {
-      id: 'archived',
-      label: 'Archived',
-      icon: 'folder',
-      count: $tasks.filter((task) => task.status === 'archived').length
-    }
-  ];
-
-  function toggle(key: string, open: boolean) {
-    $accordionOpen = updateAccordionOpen($accordionOpen, key, open);
-  }
-
-  function activateWorkspace(workspaceId: string, key: string, isOpen: boolean) {
-    const reclick = $selectedWorkspaceId === workspaceId && !$selectedProjectId;
-    selectWorkspace(workspaceId);
-    if (reclick) toggle(key, !isOpen);
-    else if (!isOpen) toggle(key, true);
-  }
-
-  function activateProject(projectId: string, key: string, isOpen: boolean, hasChildren: boolean) {
-    const reclick = $selectedProjectId === projectId;
-    selectProject(projectId);
-    if (!hasChildren) return;
-    if (reclick) toggle(key, !isOpen);
-    else if (!isOpen) toggle(key, true);
-  }
-
-  // The tree is rebuilt on every poll; put it back where the operator left it.
-  afterUpdate(() => {
-    if (treeEl) treeEl.scrollTop = sidebarScrollTop();
-  });
+  $: views = quickViews($tasks);
 </script>
 
 <nav class="sidebar sidebar-left" aria-label="Navigation">
@@ -146,149 +50,18 @@
   {#if $globalNav === 'settings'}
     <div class="sidebar-section">
       <p class="sidebar-section-title">Settings</p>
-      <ul class="sidebar-views">
-        {#each SETTINGS_SECTIONS as item (item.id)}
-          <li>
-            <button
-              type="button"
-              class="sidebar-view"
-              class:active={$settingsSectionId === item.id}
-              on:click={() => selectSettingsSection(item.id)}
-            >
-              <span class="sidebar-view-title">{item.label}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
+      <SidebarViews
+        items={SETTINGS_SECTIONS}
+        activeId={$settingsSectionId}
+        onSelect={selectSettingsSection}
+      />
     </div>
   {:else if $globalNav === 'work'}
-    <div class="sidebar-section sidebar-section--projects">
-      <p class="sidebar-section-title">Projects</p>
-      <button
-        type="button"
-        class="sidebar-all"
-        class:active={!$selectedProjectId && !$selectedWorkspaceId}
-        on:click={selectAllProjects}
-      >
-        <span>All projects</span>
-        <span class="sidebar-view-count">{$projects.length}</span>
-      </button>
-      {#if bookmarks.length}
-        <p class="sidebar-section-title">Bookmarks</p>
-        {#each bookmarks as project (project.id)}
-          <button
-            type="button"
-            class="sidebar-project sidebar-project--root"
-            class:active={$selectedProjectId === project.id}
-            on:click={() => selectProject(project.id)}
-          >
-            <span
-              class="project-mark project-mark--project"
-              style="background: {projectColor(project.id)}"
-            >
-              {projectInitial(project.title, project.id)}
-            </span>
-            <span class="sidebar-project-title">{project.title || project.id}</span>
-            <span class="sidebar-project-count">{projectOpenCount($tasks, project.id)}</span>
-          </button>
-        {/each}
-      {/if}
-      <div
-        bind:this={treeEl}
-        class="sidebar-workspaces"
-        on:scroll={(event) => rememberSidebarScroll(event.currentTarget.scrollTop)}
-      >
-        {#each tree as node (node.workspace.id)}
-          {@const wsKey = workspaceAccordionKey(node.workspace)}
-          {@const wsOpen = isAccordionOpen($accordionOpen, wsKey, node.taskCount > 0)}
-          {#if node.isGroup}
-            <div class="sidebar-workspace">
-              <button
-                type="button"
-                class="sidebar-space"
-                class:active={$selectedWorkspaceId === node.workspace.id && !$selectedProjectId}
-                aria-expanded={wsOpen}
-                on:click={() => activateWorkspace(node.workspace.id, wsKey, wsOpen)}
-              >
-                <span
-                  class="project-mark project-mark--space"
-                  style="background: {projectColor(node.workspace.id)}"
-                >
-                  {projectInitial(node.workspace.title, node.workspace.id)}
-                </span>
-                <span class="sidebar-project-title">{node.workspace.title}</span>
-                <span class="sidebar-project-count">{node.taskCount}</span>
-                <span class="tree-toggle" class:is-open={wsOpen} aria-hidden="true">
-                  <Icon name="chevron-right" size={12} />
-                </span>
-              </button>
-              {#if wsOpen}
-                <ul>
-                  {#if node.rootNode}
-                    <SidebarBranch
-                      node={node.rootNode}
-                      depth={1}
-                      selectedProjectId={$selectedProjectId}
-                      accordionOpen={$accordionOpen}
-                      onActivate={activateProject}
-                    />
-                  {/if}
-                  {#each node.children as child (child.project.id)}
-                    <SidebarBranch
-                      node={child}
-                      depth={1}
-                      selectedProjectId={$selectedProjectId}
-                      accordionOpen={$accordionOpen}
-                      onActivate={activateProject}
-                    />
-                  {/each}
-                </ul>
-              {/if}
-            </div>
-          {:else if node.leafProject}
-            <button
-              type="button"
-              class="sidebar-project sidebar-project--root"
-              class:active={$selectedProjectId === node.leafProject.id ||
-                $selectedWorkspaceId === node.workspace.id}
-              on:click={() => selectProject(node.leafProject!.id)}
-            >
-              <span
-                class="project-mark project-mark--project"
-                style="background: {projectColor(node.leafProject.id)}"
-              >
-                {projectInitial(node.leafProject.title, node.leafProject.id)}
-              </span>
-              <span class="sidebar-project-title">
-                {node.leafProject.title || node.leafProject.id}
-              </span>
-              <span class="sidebar-project-count">{node.taskCount}</span>
-            </button>
-          {/if}
-        {:else}
-          <p class="empty">No projects yet.</p>
-        {/each}
-      </div>
-    </div>
+    <SidebarProjects />
 
     <div class="sidebar-section">
       <p class="sidebar-section-title">Views</p>
-      <ul class="sidebar-views">
-        {#each views as view (view.id)}
-          <li>
-            <button
-              type="button"
-              class="sidebar-view"
-              class:active={quickView === view.id}
-              on:click={() => selectQuickView(view.id)}
-            >
-              <Icon name={view.icon} size={15} />
-              <span class="sidebar-view-title">{view.label}</span>
-              <span class="sidebar-view-count">{view.count}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
+      <SidebarViews items={views} activeId={quickView} onSelect={selectQuickView} />
     </div>
   {/if}
 
@@ -385,107 +158,5 @@
     display: grid;
     gap: var(--space-sm);
     flex: 0 0 auto;
-  }
-
-  .sidebar-section--projects {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .sidebar-section-title {
-    margin: 0;
-    padding: 0 var(--space-xs);
-    color: var(--text-faint);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .sidebar-all {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-    font-weight: 700;
-    font-size: var(--text-md);
-    padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-sm);
-    min-height: 0;
-  }
-
-  .sidebar-all:hover {
-    background: var(--surface-muted);
-  }
-
-  .sidebar-all.active {
-    background: var(--accent-soft);
-    color: var(--accent-soft-text);
-  }
-
-  .sidebar-workspaces {
-    flex: 1 1 auto;
-    min-height: 0;
-    min-width: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: grid;
-    align-content: start;
-    gap: var(--space-xs);
-    padding-right: var(--space-2xs);
-  }
-
-  .sidebar-views {
-    display: grid;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .sidebar-view {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    width: 100%;
-    border: none;
-    background: transparent;
-    text-align: left;
-    font-size: var(--text-md);
-    color: var(--text-muted);
-    padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-sm);
-    min-height: 0;
-  }
-
-  .sidebar-view:hover {
-    background: var(--surface-muted);
-    color: var(--text);
-  }
-
-  .sidebar-view.active {
-    background: var(--accent-soft);
-    color: var(--accent-soft-text);
-    font-weight: 600;
-  }
-
-  .sidebar-view-title {
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sidebar-view-count {
-    flex: 0 0 auto;
-    color: var(--text-faint);
-    font-size: var(--text-sm);
   }
 </style>
