@@ -9,9 +9,9 @@ import {
   selectQuickView as quickView,
   selectSettingsSection as settingsSection,
   selectWorkspace as workspace
-} from '../lib/navigation';
-import { readBoardLocation, writeBoardLocation, type BoardLocation } from '../lib/urlState';
-import { data, projects, workspaces } from './board';
+} from '../lib/navigation.ts';
+import { readBoardLocation, writeBoardLocation, type BoardLocation } from '../lib/urlState.ts';
+import { data, projects, workspaces } from './board.ts';
 
 /** What the operator is looking at; mirrored into the URL so a reload or a shared link lands in the same place. */
 export const boardLocation = writable<BoardLocation>(readBoardLocation(''));

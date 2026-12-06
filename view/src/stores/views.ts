@@ -8,10 +8,16 @@ import {
   matchesQuickFilter,
   selectedProjectOf,
   visibleTasksFor
-} from '../lib/boardView';
-import { AGENT_ASSIGNEES } from '../lib/operator';
-import { liveSessions, people, projects, tasks, workspaces } from './board';
-import { query, quickFilter, selectedProjectId, selectedWorkspaceId, taskSort } from './location';
+} from '../lib/boardView.ts';
+import { AGENT_ASSIGNEES } from '../lib/operator.ts';
+import { liveSessions, people, projects, tasks, workspaces } from './board.ts';
+import {
+  query,
+  quickFilter,
+  selectedProjectId,
+  selectedWorkspaceId,
+  taskSort
+} from './location.ts';
 
 /** What the board shows for the current selection, search and filter. */
 
