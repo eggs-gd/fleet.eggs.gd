@@ -12,7 +12,7 @@ import {
   groupedByWorkspaceAndProject,
   shouldGroupByMilestone,
   milestoneGroupStatusCounts
-} from './taskDisplay.ts';
+} from './taskGrouping.ts';
 import { buildSidebarTree, projectInitial, projectOpenCount } from './projectTree.ts';
 import { milestoneCardId } from './milestones.ts';
 

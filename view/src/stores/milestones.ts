@@ -5,7 +5,7 @@ import {
   milestoneCardId as cardIdOf,
   patchMilestone
 } from '../lib/milestones';
-import type { MilestoneTaskGroup } from '../lib/taskDisplay';
+import type { MilestoneTaskGroup } from '../lib/taskGrouping';
 import type { Project } from '../lib/types';
 import { actionError, projects, requestManualRefresh, tasks } from './board';
 import { selectedProjectId } from './location';

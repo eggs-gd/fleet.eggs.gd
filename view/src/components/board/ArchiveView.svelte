@@ -6,7 +6,7 @@
     taskKey,
     updateAccordionOpen
   } from '../../lib/dashboardState';
-  import { archiveListMode, groupedByWorkspaceAndProject } from '../../lib/taskDisplay';
+  import { archiveListMode, groupedByWorkspaceAndProject } from '../../lib/taskGrouping';
   import Icon from '../shell/Icon.svelte';
   import TaskCard from '../tasks/TaskCard.svelte';
   import type { Project, Task, Workspace } from '../../lib/types';

@@ -1,10 +1,6 @@
 <script lang="ts">
-  import {
-    agentColorClass,
-    elapsedClock,
-    orphanRecoveryLabel,
-    toolUsageHasMissing
-  } from '../../lib/taskDisplay';
+  import { agentColorClass, elapsedClock } from '../../lib/taskDisplay';
+  import { orphanRecoveryLabel, toolUsageHasMissing } from '../../lib/sessionDisplay';
   import { sessionOutcomeLabel, sessionOutcomeTone } from '../../lib/sessionOutcome';
   import Icon from '../shell/Icon.svelte';
   import type { Session } from '../../lib/types';

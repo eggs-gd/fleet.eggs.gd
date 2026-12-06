@@ -3,37 +3,38 @@ import test from 'node:test';
 
 import {
   EXECUTION_HISTORY_LIMITS,
+  flattenClosedSessions,
+  groupActivityAt,
+  groupLatestSession,
+  prepareExecutionHistory,
+  sessionActivityAt,
+  sessionAllowsOperatorRelease,
+  sessionGroupProjectId,
+  sessionIsActive,
+  taskTitleForSessionGroup,
+  visibleSessionsForGroup
+} from './sessionHistory.ts';
+import {
   applyTaskUpdate,
   archiveProjectAccordionKey,
   archiveWorkspaceAccordionKey,
   dedupeTasksByIdentity,
   executionHistoryGroupKey,
   executionHistoryPanelKey,
-  flattenClosedSessions,
-  groupActivityAt,
-  groupLatestSession,
   isAccordionOpen,
   isArchivedStatus,
   isBoardStatus,
   partitionTasksByBoard,
-  prepareExecutionHistory,
   projectAccordionKey,
   pruneAccordionOpen,
   reconcileSelectedTaskFromState,
-  refreshStatusPresentation,
   repositoryAccordionKey,
-  shouldShowRefreshBusy,
   sameTaskRecord,
-  sessionActivityAt,
-  sessionAllowsOperatorRelease,
   sessionGroupKey,
-  sessionGroupProjectId,
-  sessionIsActive,
-  taskTitleForSessionGroup,
   updateAccordionOpen,
-  visibleSessionsForGroup,
   workspaceAccordionKey
 } from './dashboardState.ts';
+import { refreshStatusPresentation, shouldShowRefreshBusy } from './refreshStatus.ts';
 
 const firstPoll = {
   workspaces: [{ id: 'core-eggs-gd', title: 'Core' }],
