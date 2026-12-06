@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { apiFetch } from '../../lib/api';
+  import { apiFetch, readApiError } from '../../lib/api';
   import SettingsField from './SettingsField.svelte';
   import SettingsNotes from './SettingsNotes.svelte';
   import { timeAgo } from '../../lib/taskDisplay';
@@ -35,14 +35,15 @@
       const response = await apiFetch(
         `/api/manager/threads?agent=${encodeURIComponent(nextAgent)}&cwd=${encodeURIComponent(nextWorkspace)}`
       );
-      const body = await response.text();
       if (!response.ok) {
-        if (body.includes('not implemented')) {
+        const message = await readApiError(response);
+        if (message.includes('not implemented')) {
           threadsNote = 'This provider does not list session roots.';
           return;
         }
-        throw new Error(body || `Failed to list sessions (${response.status})`);
+        throw new Error(message);
       }
+      const body = await response.text();
       const listed: AnyRecord[] = body ? JSON.parse(body) : [];
       threads = listed.filter((thread) => thread.cwd);
       if (!threads.length) threadsNote = 'No other sessions use this data root.';
@@ -64,7 +65,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agent, threadId })
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error(await readApiError(response));
       await onReload();
     } catch (err: any) {
       adoptError = err.message || String(err);

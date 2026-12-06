@@ -1,21 +1,21 @@
 import { derived, get, writable } from 'svelte/store';
-import { apiFetch } from '../lib/api';
+import { apiFetch, readApiError } from '../lib/api.ts';
 import {
   applyTaskUpdate,
   reconcileSelectedTaskFromState,
   sameTaskRecord
-} from '../lib/dashboardState';
-import { operatorAssignee } from '../lib/operator';
-import { canTransitionStatus } from '../lib/statusTransitions';
+} from '../lib/dashboardState.ts';
+import { operatorAssignee } from '../lib/operator.ts';
+import { canTransitionStatus } from '../lib/statusTransitions.ts';
 import {
   BLOCKED_REVIEW_COMMENT_ERROR,
   draftFromTask,
   draftNeedsReviewComment,
   emptyTaskDraft,
   taskPatchFromDraft
-} from '../lib/taskDraft';
-import type { AnyRecord, Task } from '../lib/types';
-import { actionError, data, onStateLoaded, projects, tasks, workspaces } from './board';
+} from '../lib/taskDraft.ts';
+import type { AnyRecord, Task } from '../lib/types.ts';
+import { actionError, data, onStateLoaded, projects, tasks, workspaces } from './board.ts';
 
 /** The task being edited or created, and every write to a task. */
 
@@ -72,7 +72,7 @@ const json = (method: string, body: unknown) => ({
 
 export async function patchTask(path: string, patch: AnyRecord) {
   const response = await apiFetch('/api/tasks', json('PATCH', { path, ...patch }));
-  if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw new Error(await readApiError(response));
   const updated = await response.json();
   const local = {
     ...updated,
@@ -90,7 +90,7 @@ export async function patchTask(path: string, patch: AnyRecord) {
 
 async function createTask(payload: AnyRecord) {
   const response = await apiFetch('/api/tasks', json('POST', payload));
-  if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw new Error(await readApiError(response));
   const created = await response.json();
   updateTaskInState(created);
   return created;

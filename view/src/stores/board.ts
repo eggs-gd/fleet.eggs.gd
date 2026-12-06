@@ -1,11 +1,11 @@
 import { derived, get, writable } from 'svelte/store';
-import { apiFetch } from '../lib/api';
-import { dedupeTasksByIdentity, pruneAccordionOpen } from '../lib/dashboardState';
-import { flattenClosedSessions, sessionIsActive } from '../lib/sessionHistory';
-import { REFRESH_BUSY_DELAY_MS, refreshStatusPresentation } from '../lib/refreshStatus';
-import { operatorPause } from '../lib/taskDisplay';
-import type { AnyRecord, Project, Session, SessionGroup, Task, Workspace } from '../lib/types';
-import { accordionOpen, refreshMs } from './layout';
+import { apiFetch } from '../lib/api.ts';
+import { dedupeTasksByIdentity, pruneAccordionOpen } from '../lib/dashboardState.ts';
+import { REFRESH_BUSY_DELAY_MS, refreshStatusPresentation } from '../lib/refreshStatus.ts';
+import { flattenClosedSessions, sessionIsActive } from '../lib/sessionHistory.ts';
+import { operatorPause } from '../lib/taskDisplay.ts';
+import type { AnyRecord, Project, Session, SessionGroup, Task, Workspace } from '../lib/types.ts';
+import { accordionOpen, refreshMs } from './layout.ts';
 
 /** The last `/api/state` snapshot and everything read straight off it. */
 

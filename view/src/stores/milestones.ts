@@ -4,12 +4,12 @@ import {
   deleteMilestone,
   milestoneCardId as cardIdOf,
   patchMilestone
-} from '../lib/milestones';
-import type { MilestoneTaskGroup } from '../lib/taskGrouping';
-import type { Project } from '../lib/types';
-import { actionError, projects, requestManualRefresh, tasks } from './board';
-import { selectedProjectId } from './location';
-import { selectedProject } from './views';
+} from '../lib/milestones.ts';
+import type { MilestoneTaskGroup } from '../lib/taskGrouping.ts';
+import type { Project } from '../lib/types.ts';
+import { actionError, projects, requestManualRefresh, tasks } from './board.ts';
+import { selectedProjectId } from './location.ts';
+import { selectedProject } from './views.ts';
 
 /** Milestone create/rename/delete from the work board. */
 

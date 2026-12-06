@@ -16,8 +16,8 @@ import {
   saveRightWidth,
   saveSidebarScroll,
   saveThemePref
-} from '../lib/layoutPrefs';
-import { applyTheme } from '../lib/theme';
+} from '../lib/layoutPrefs.ts';
+import { applyTheme } from '../lib/theme.ts';
 
 /** Chrome the operator arranges (panel widths, open sections, theme); remembered in localStorage. */
 
