@@ -57,7 +57,23 @@ func (s *Service) FailLaunchSession(session RuntimeSession, task Task, err error
 func (s *Service) waitLaunchSession(ctx context.Context, process *RunningProcess, session RuntimeSession, task Task) {
 	defer process.Close()
 
-	err := process.Cmd.Wait()
+	s.recordProcessExit(&session, process, process.Cmd.Wait())
+	s.recordWorkerOutcome(&session)
+	s.CompleteProviderSession(session, task, firstNonEmpty(session.ErrorMessage, "Agent process exited"), map[string]any{
+		"process_id": session.ProcessID,
+		"exit_code":  session.ExitCode,
+	})
+	if s.logger != nil {
+		s.logger.Info("agent process exited", l.String("task", taskLabel(&task)), l.String("claim_id", session.ClaimID), l.String("status", session.Status), l.Int("exit_code", session.ExitCode))
+	}
+	// Requeue is owned by CompleteProviderSession so provider backends share the same wake path.
+	_ = ctx
+}
+
+// recordProcessExit stamps how the process ended: succeeded, failed with its
+// exit code, timed out, or failed in a way the provider classifier recognises.
+// A failure is also noted at the end of the session log.
+func (s *Service) recordProcessExit(session *RuntimeSession, process *RunningProcess, err error) {
 	session.ExitedAt = time.Now().Format(time.RFC3339)
 	session.Status = "exited"
 	session.ExecutionStatus = "succeeded"
@@ -83,6 +99,11 @@ func (s *Service) waitLaunchSession(ctx context.Context, process *RunningProcess
 	if session.Status == "failed" && session.ErrorMessage != "" {
 		_, _ = fmt.Fprintf(process.LogFile, "\n[core] session failed: %s\n", session.ErrorMessage)
 	}
+}
+
+// recordWorkerOutcome reads what the worker reported in the session log: its
+// result, the tools it used, and the status that result implies.
+func (s *Service) recordWorkerOutcome(session *RuntimeSession) {
 	if session.Result == nil {
 		if result := tasklifecycle.ParseWorkerResult(ReadSessionLog(s.cfg.RuntimeRoot, session.LogPath)); result != nil {
 			session.Result = result
@@ -92,17 +113,8 @@ func (s *Service) waitLaunchSession(ctx context.Context, process *RunningProcess
 			}
 		}
 	}
-	RefreshSessionToolUsageFromLog(&session, ReadSessionLog(s.cfg.RuntimeRoot, session.LogPath))
-	markSessionStatusFromWorkerResult(&session)
-	s.CompleteProviderSession(session, task, firstNonEmpty(session.ErrorMessage, "Agent process exited"), map[string]any{
-		"process_id": session.ProcessID,
-		"exit_code":  session.ExitCode,
-	})
-	if s.logger != nil {
-		s.logger.Info("agent process exited", l.String("task", taskLabel(&task)), l.String("claim_id", session.ClaimID), l.String("status", session.Status), l.Int("exit_code", session.ExitCode))
-	}
-	// Requeue is owned by CompleteProviderSession so provider backends share the same wake path.
-	_ = ctx
+	RefreshSessionToolUsageFromLog(session, ReadSessionLog(s.cfg.RuntimeRoot, session.LogPath))
+	markSessionStatusFromWorkerResult(session)
 }
 
 // RecordProviderSessionStart persists a running session and emits started breadcrumbs.
