@@ -148,9 +148,9 @@ Ref задачі — `<ТЕГ>-<номер>`. Тег проєкту лежить
 
 **немає.** Поведінку не змінює, тож у випуск не входить. Лишений свідомо після розбиття `runtime.go` (провайдери) і `App.svelte` (стани й логіка в `view/src/stores` та `view/src/lib`). Розбиття файлів нічого не зменшує: кожен новий файл додає ~15 рядків імпортів.
 
-- **Файли понад ліміт `AGENTS.md` (200–300 рядків).** Розбивати за відповідальністю, а не за розміром. Найбільші: `execution/session_hub.go` (802), `execution/host_launch.go` (621), `view/src/lib/taskDisplay.ts` (565), `execution/providers/claude_background.go` (563, dispatch і polling), `manager/service.go` (519), `taskprovider/markdown/store.go` (498), `view/src/components/shell/Sidebar.svelte` (491), `view/src/lib/dashboardState.ts` (487), `taskflow/service.go` (480), `taskprovider/plane/provider.go` (469). Понад 400 рядків ще `execution/providers/codex_session.go`, `view/src/components/sessions/SessionDetail.svelte`, `view/src/components/tasks/TaskModal.svelte`, `execution/host_scheduling.go`. Понад 300 разом 35 файлів.
+- **Файли понад ліміт `AGENTS.md` (200–300 рядків).** Розбивати за відповідальністю, а не за розміром. Розбито все, що було понад 400 рядків у Go і в `view/src/lib`. Лишилися три компоненти: `view/src/components/shell/Sidebar.svelte` (491), `sessions/SessionDetail.svelte` (424), `tasks/TaskModal.svelte` (419). Їх розбиття треба перевіряти в браузері. Далі йдуть файли до 400 рядків, найбільші `workfiles/project.go` і `manager/vocabulary.go` (по 399).
 - **Покриття тестами.** Разом 78%, коли рахуються тести з усіх пакетів (так рахує `make sonar`). `go test -cover` по одному пакету дає набагато менше: `board` 30% замість 91%, `execution` 20% замість 74%. Найнижче: `executionstate` і `cmd/fleet` 0%, `appconfig` 57%, `managerskills` 58%, `server` 59%.
-- **Сторі дашборда майже без автотестів.** Чиста логіка (`boardView`, `taskDraft`, `navigation`) покрита. Зі сторів (`view/src/stores`) тести є лише на дії із сесіями; полінг, відкрита задача й запис задач перевірені руками.
+- **Сторі дашборда.** Тести є на дії із сесіями, на завантаження й полінг (`board`) і на запис задач (`tasks`). Без тестів лишаються `milestones`, `layout`, `location`, `managerSetup`, `views`.
 
 ## Відоме, не в цьому випуску
 
