@@ -10,11 +10,18 @@ import (
 	"testing"
 )
 
+// argSep joins the arguments handed to the child process, so a path with
+// spaces stays one argument.
+const argSep = "\x1f"
+
 // TestMain lets the test binary stand in for the fleet binary: a test starts
 // it again with FLEET_CLI_ARGS set and gets the real main, with its exit codes.
 func TestMain(m *testing.M) {
 	if args, ok := os.LookupEnv("FLEET_CLI_ARGS"); ok {
-		os.Args = append([]string{"fleet"}, strings.Fields(args)...)
+		os.Args = []string{"fleet"}
+		if args != "" {
+			os.Args = append(os.Args, strings.Split(args, argSep)...)
+		}
 		main()
 		os.Exit(0)
 	}
@@ -30,7 +37,7 @@ type cliResult struct {
 func fleet(t *testing.T, args ...string) cliResult {
 	t.Helper()
 	cmd := exec.Command(os.Args[0])
-	cmd.Env = append(os.Environ(), "FLEET_CLI_ARGS="+strings.Join(args, " "), "HOME="+t.TempDir())
+	cmd.Env = append(os.Environ(), "FLEET_CLI_ARGS="+strings.Join(args, argSep), "HOME="+t.TempDir())
 	var out, errOut bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
