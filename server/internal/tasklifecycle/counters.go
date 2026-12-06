@@ -61,7 +61,7 @@ func writeCounters(root string, c counters) error {
 	if err != nil {
 		return err
 	}
-	if err := writeCountersAtomic(countersPath(root), append(encoded, '\n')); err != nil {
+	if err := WriteFileAtomic(countersPath(root), append(encoded, '\n'), 0o644); err != nil {
 		return fmt.Errorf("write counters: %w", err)
 	}
 	return nil

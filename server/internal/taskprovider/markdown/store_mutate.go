@@ -102,7 +102,7 @@ func (p *Provider) mutateLoadedLocked(taskPath string, data []byte, current task
 		body = appendReviewComment(body, patch.CommentAuthor, patch.Comment)
 	}
 
-	if err := writeFileAtomic(writePath, []byte(doc.Render(body)), 0o644); err != nil {
+	if err := tasklifecycle.WriteFileAtomic(writePath, []byte(doc.Render(body)), 0o644); err != nil {
 		return tasklifecycle.Task{}, err
 	}
 	if writePath != taskPath {

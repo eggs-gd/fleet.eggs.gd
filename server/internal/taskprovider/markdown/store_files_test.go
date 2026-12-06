@@ -42,43 +42,6 @@ func TestSafeTaskPath(t *testing.T) {
 	}
 }
 
-func TestWriteFileAtomic(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "a", "b", "task.md")
-
-	if err := writeFileAtomic(path, []byte("one"), 0o600); err != nil {
-		t.Fatalf("first write: %v", err)
-	}
-	if err := writeFileAtomic(path, []byte("two"), 0o600); err != nil {
-		t.Fatalf("overwrite: %v", err)
-	}
-
-	got, err := os.ReadFile(path)
-	if err != nil || string(got) != "two" {
-		t.Fatalf("content = %q, %v; want two", got, err)
-	}
-	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("mode = %v, %v; want 0600", info.Mode().Perm(), err)
-	}
-	entries, err := os.ReadDir(filepath.Dir(path))
-	if err != nil || len(entries) != 1 {
-		t.Fatalf("directory holds %d entries after two writes, want only the task (a temp file was left): %v %v", len(entries), entries, err)
-	}
-}
-
-func TestWriteFileAtomicFailsWhenTheDirectoryCannotBeMade(t *testing.T) {
-	dir := t.TempDir()
-	blocker := filepath.Join(dir, "file")
-	if err := os.WriteFile(blocker, []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := writeFileAtomic(filepath.Join(blocker, "sub", "task.md"), []byte("x"), 0o600); err == nil {
-		t.Fatal("writing below a regular file succeeded")
-	}
-}
-
 func TestUniqueTaskDestinationPath(t *testing.T) {
 	root := t.TempDir()
 	tasks := filepath.Join(root, "Work", "other", "tasks")

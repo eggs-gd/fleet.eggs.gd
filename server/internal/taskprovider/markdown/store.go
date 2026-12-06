@@ -100,7 +100,7 @@ func (p *Provider) CreateFile(create tasklifecycle.TaskCreate) (tasklifecycle.Ta
 		return tasklifecycle.Task{}, err
 	}
 
-	if err := writeFileAtomic(taskPath, []byte(create.Content), 0o644); err != nil {
+	if err := tasklifecycle.WriteFileAtomic(taskPath, []byte(create.Content), 0o644); err != nil {
 		return tasklifecycle.Task{}, err
 	}
 	return p.finalizeMutation(taskPath, "task_created", "Task file created through MarkdownProvider", nil)
