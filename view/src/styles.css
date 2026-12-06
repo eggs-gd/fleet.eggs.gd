@@ -637,6 +637,16 @@ code {
   list-style: none;
 }
 
+.sidebar-section-title {
+  margin: 0;
+  padding: 0 var(--space-xs);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .tree-toggle {
   display: inline-flex;
   align-items: center;
