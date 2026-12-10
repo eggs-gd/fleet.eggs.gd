@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/modelcontextprotocol/go-sdk v1.9.0
 	go.uber.org/zap v1.28.0
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
